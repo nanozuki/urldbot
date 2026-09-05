@@ -5,7 +5,13 @@ export interface Reply {
 
 export type Doctor = (url: URL) => Promise<Reply[]>;
 
-const urlReg = /(https?:\/\/)?[-\w]+(\.[-\w]+)+(\/\S*[^\s\p{P}])?/iu;
+const domainLabel = String.raw`[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?`;
+const topLevelDomain = String.raw`[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?`;
+const urlReg = new RegExp(
+  String.raw`(?<![\w.@-])(?:https?:\/\/)?(?:${domainLabel}\.)+${topLevelDomain}(?::\d{1,5})?(?![\w-])(?:[/?#][^\s<>()\[\]{}]*)?`,
+  'iu',
+);
+const trailingMessagePunctuation = /[.,!?;:'"\u3002\uff0c\uff01\uff1f]+$/u;
 
 /* Example for parse url
 
@@ -35,7 +41,7 @@ u.searchParams.get('name')
 
 function parseURL(url: string): URL | null {
   try {
-    if (!url.startsWith('http')) {
+    if (!/^https?:\/\//iu.test(url)) {
       url = `https://${url}`;
     }
     return new URL(url);
@@ -44,9 +50,13 @@ function parseURL(url: string): URL | null {
   }
 }
 
+/** Extracts the first HTTP(S) URL or bare domain from a text message. */
 export function getUrlFromMessage(message: string): URL | null {
   const match = message.match(urlReg);
-  return match ? parseURL(match[0]) : null;
+  if (!match) {
+    return null;
+  }
+  return parseURL(match[0].replace(trailingMessagePunctuation, ''));
 }
 
 export async function getUrlFromRedirect(url: string): Promise<URL | null> {
