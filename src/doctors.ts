@@ -39,7 +39,10 @@ const twitter: Doctor = async (url: URL): Promise<Reply[]> => {
       { title: 'FixupX', href: `https://fixupx.com${url.pathname}` },
       { title: 'FxTwitter', href: `https://fxtwitter.com${url.pathname}` },
       { title: 'VxTwitter', href: `https://vxtwitter.com${url.pathname}` },
-      { title: 'Nitter', href: `https://nitter.net${url.pathname}` },
+      {
+        title: 'Shitter',
+        href: `https://shitter.thepixora.com${url.pathname}`,
+      },
     ];
   }
   return [];
@@ -91,10 +94,7 @@ const instagram: Doctor = async (url: URL): Promise<Reply[]> => {
 };
 
 const facebook: Doctor = async (url: URL): Promise<Reply[]> => {
-  if (
-    url.hostname === 'facebook.com' ||
-    url.hostname === 'www.facebook.com'
-  ) {
+  if (url.hostname === 'facebook.com' || url.hostname === 'www.facebook.com') {
     url.hostname = url.hostname.replace('facebook.com', 'facebed.com');
     // Although I want to invoke cleanUrl to kill all tracking variables
     // But only found the preview no longer working if some vars are removed
