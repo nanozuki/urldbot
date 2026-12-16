@@ -6,21 +6,20 @@ import {
   cleanUrlReply,
 } from './doctor';
 
-// ref: https://www.vxbilibili.com/
-function vxBilibiliReply(url: URL): Reply {
-  return { title: 'VxBilibili', href: `https://vxbilibili.com${url.pathname}` };
-}
-
+// VxBilibili ref: https://www.vxbilibili.com/
 const bilibili: Doctor = async (url: URL): Promise<Reply[]> => {
   if (url.hostname === 'www.bilibili.com' || url.hostname === 'bilibili.com') {
-    return [cleanUrlReply(url), vxBilibiliReply(url)];
+    return [
+      cleanUrlReply(url),
+      { title: 'VxBilibili', href: `https://vxbilibili.com${url.pathname}` },
+    ];
   }
   if (url.hostname === 'b23.tv' || url.hostname === 'bili2233.cn') {
     const u = await getUrlFromRedirect(url.href);
     if (u) {
       return [
         { title: 'Bilibili', href: cleanUrl(u).href },
-        vxBilibiliReply(u),
+        { title: 'VxBilibili', href: `https://vxbilibili.com${u.pathname}` },
       ];
     }
     return [];
