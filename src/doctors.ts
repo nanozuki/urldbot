@@ -6,7 +6,6 @@ import {
   cleanUrlReply,
 } from './doctor';
 
-// VxBilibili ref: https://www.vxbilibili.com/
 const bilibili: Doctor = async (url: URL): Promise<Reply[]> => {
   if (url.hostname === 'www.bilibili.com' || url.hostname === 'bilibili.com') {
     return [
