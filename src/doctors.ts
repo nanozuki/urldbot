@@ -31,7 +31,7 @@ const twitter: Doctor = async (url: URL): Promise<Reply[]> => {
     const parts = url.pathname.substring(1).split('/');
     if (parts.length !== 3 || parts[1] !== 'status') {
       const clean = cleanUrlReply(url);
-      url.hostname = 'nitter.net';
+      url.hostname = 'nitter.click';
       const nitter = { title: 'Nitter', href: cleanUrlReply(url).href };
       return [clean, nitter];
     }
@@ -39,10 +39,7 @@ const twitter: Doctor = async (url: URL): Promise<Reply[]> => {
       { title: 'FixupX', href: `https://fixupx.com${url.pathname}` },
       { title: 'FxTwitter', href: `https://fxtwitter.com${url.pathname}` },
       { title: 'VxTwitter', href: `https://vxtwitter.com${url.pathname}` },
-      {
-        title: 'Shitter',
-        href: `https://shitter.thepixora.com${url.pathname}`,
-      },
+      { title: 'Nitter', href: `https://nitter.click${url.pathname}` },
     ];
   }
   return [];
