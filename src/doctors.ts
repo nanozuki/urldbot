@@ -77,17 +77,38 @@ const youtube: Doctor = async (url: URL): Promise<Reply[]> => {
   return [];
 };
 
-const instagram: Doctor = async (url: URL): Promise<Reply[]> => {
-  if (url.hostname.includes('.instagram.com')) {
-    const parts = url.pathname.substring(1).split('/');
-    if (parts.length === 0 || (parts.length === 1 && parts[0] !== 'oembed')) {
-      // ref: https://github.com/Wikidepia/InstaFix/blob/main/main.go
-      return [cleanUrlReply(url)];
-    }
-    url.hostname = url.hostname.replace('.instagram.com', '.kkinstagram.com');
-    return [{ title: 'KKInstagram', href: cleanUrl(url).href }];
+// Path segments that mark a post, reel or story, as in /p/{code}/,
+// /reel/{code}/, /{user}/p/{code}/ or /stories/{user}/{id}/.
+const instagramMediaSegments = new Set(['p', 'reel', 'reels', 'tv', 'stories']);
+
+// Rewrites Instagram links to embed proxies, which give Telegram a preview:
+// - OGInstagram (https://github.com/seirenkr/OGInstagram) returns Open Graph
+//   tags with author, caption and media, for posts, reels, stories and
+//   profiles.
+// - KKClip (kkScript, the service behind kkinstagram.com) redirects to the
+//   media file; it does not handle profiles.
+export const instagram: Doctor = async (url: URL): Promise<Reply[]> => {
+  if (
+    url.hostname !== 'instagram.com' &&
+    !url.hostname.endsWith('.instagram.com')
+  ) {
+    return [];
   }
-  return [];
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (parts.length === 0) {
+    return [cleanUrlReply(url)];
+  }
+  // img_index selects an item of a carousel post.
+  const href = (host: string) => {
+    const target = cleanUrl(new URL(url.href), ['img_index']);
+    target.hostname = host;
+    return target.href;
+  };
+  const replies = [{ title: 'OGInstagram', href: href('oginstagram.com') }];
+  if (parts.some((part) => instagramMediaSegments.has(part))) {
+    replies.push({ title: 'KKClip', href: href('kkclip.com') });
+  }
+  return replies;
 };
 
 const facebook: Doctor = async (url: URL): Promise<Reply[]> => {
