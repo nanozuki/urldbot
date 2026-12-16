@@ -90,7 +90,7 @@ const instagramMediaSegments = new Set(['p', 'reel', 'reels', 'tv', 'stories']);
 //   profiles.
 // - KKClip (kkScript, the service behind kkinstagram.com) redirects to the
 //   media file; it does not handle profiles.
-export const instagram: Doctor = async (url: URL): Promise<Reply[]> => {
+const instagram: Doctor = async (url: URL): Promise<Reply[]> => {
   if (
     url.hostname !== 'instagram.com' &&
     !url.hostname.endsWith('.instagram.com')
