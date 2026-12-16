@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { instagram } from './doctors';
+import { bilibili, instagram } from './doctors';
+
+describe('bilibili', () => {
+  it('offers a clean URL and a VxBilibili URL', async () => {
+    const replies = await bilibili(
+      new URL(
+        'https://www.bilibili.com/video/BV1xx411c7mD/?spm_id_from=333.1007&vd_source=abc',
+      ),
+    );
+    assert.deepEqual(replies, [
+      {
+        title: 'Clean URL',
+        href: 'https://www.bilibili.com/video/BV1xx411c7mD/',
+      },
+      {
+        title: 'VxBilibili',
+        href: 'https://vxbilibili.com/video/BV1xx411c7mD/',
+      },
+    ]);
+  });
+});
 
 describe('instagram', () => {
   // Each reply keeps the expected path and swaps in its service's host.
